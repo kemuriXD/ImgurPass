@@ -1,6 +1,6 @@
 # ImgurPass: before and after
 
-The same real Imgur links, opened from the UK (where Imgur is blocked) in Chromium without ImgurPass and then with it. "After" uses ImgurPass 0.1.0 with its default settings plus access to all sites, so embeds on other sites are fixed too.
+The same real Imgur links, opened from the UK (where Imgur is blocked) in Chromium without ImgurPass and then with it. "After" uses ImgurPass 0.2.0 with its default settings plus access to all sites, so embeds on other sites are fixed too.
 
 Screenshots are 1280×800 and live in [`comparison/`](comparison).
 

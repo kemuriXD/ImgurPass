@@ -1,6 +1,6 @@
 {
   "name": "imgurpass",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unofficial extension that loads Imgur images, videos and albums where Imgur is blocked. Not affiliated with Imgur.",
   "private": true,
   "type": "module",

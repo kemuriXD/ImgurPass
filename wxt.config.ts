@@ -3,6 +3,8 @@ import { IMGURPASS_SERVER_HOSTS } from './lib/server';
 
 export default defineConfig({
   manifestVersion: 3,
+  // The before and after screenshots are for the README, not for rebuilding the extension.
+  zip: { excludeSources: ['comparison/**', 'COMPARISON.md'] },
   manifest: ({ browser }) => ({
     name: 'ImgurPass (unofficial)',
     description:
