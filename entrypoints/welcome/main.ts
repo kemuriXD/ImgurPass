@@ -1,9 +1,11 @@
+import '@fontsource-variable/hanken-grotesk/wght.css';
 import '@/assets/ui.css';
 import './style.css';
 import { browser } from 'wxt/browser';
 import { ALL_SITES, type StatusReply } from '@/lib/messages';
 import type { Tone } from '@/lib/status-text';
-import { $, ask, h, onExternalChange, toneIcon } from '@/lib/ui';
+import { figureWidth, routeFigure } from '@/lib/route';
+import { $, ask, onExternalChange, renderStatus } from '@/lib/ui';
 
 let status: StatusReply | null = null;
 let skipped = false;
@@ -27,8 +29,7 @@ async function render() {
   status = await ask({ type: 'get-status' });
 
   const { tone, text } = firstCheck(status);
-  $('first-check').dataset.tone = tone;
-  $('check-callout').replaceChildren(toneIcon(tone), h('h2', { class: 'callout-title', text }));
+  renderStatus($('check-status'), { tone, title: text, body: '' }, 'h2');
 
   $('access-warning').hidden = !status || status.missingHosts.length === 0;
 
@@ -41,6 +42,13 @@ async function render() {
 }
 
 async function init() {
+  $('flow-route').replaceChildren(
+    routeFigure(
+      { kind: 'detour' },
+      { to: 'Your browser', width: figureWidth($('flow-route'), 600) },
+      'Imgur is closed, so each image goes from Imgur through DuckDuckGo, or the ImgurPass server or a rimgo mirror, to your browser.',
+    ),
+  );
   // permissions.request has to run straight from the click for the prompt to show.
   $('grant-all').addEventListener('click', () => {
     void browser.permissions.request(ALL_SITES).then(render);

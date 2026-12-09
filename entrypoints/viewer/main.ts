@@ -2,6 +2,9 @@
 // links here (#a/<id>, #gallery/<id>, #post/<id>, #media/<id>.<ext>). Album
 // pages are read from a rimgo mirror; media load through DuckDuckGo (images)
 // or rimgo (video), trying the next source whenever one fails.
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@/assets/ui.css';
+import './style.css';
 import { browser } from 'wxt/browser';
 import { fetchHtml, type PageReply } from '@/lib/fetch-page';
 import { duckDuckGoUrl, rimgoMediaUrl } from '@/lib/imgur-url';
@@ -68,7 +71,7 @@ function copyButton(label: string, text: string, className = 'btn'): HTMLButtonE
 
 function setBar(route: ViewerRoute, source: string, rimgoUrl: string | null) {
   $('source').textContent = source;
-  $('copy-page').replaceWith(Object.assign(copyButton('Copy Imgur link', imgurRouteUrl(route)), { id: 'copy-page' }));
+  $('copy-page').replaceWith(Object.assign(copyButton('Copy Imgur link', imgurRouteUrl(route), 'btn btn-band'), { id: 'copy-page' }));
   const open = $<HTMLAnchorElement>('open-rimgo');
   open.hidden = !rimgoUrl;
   if (rimgoUrl) {
@@ -140,7 +143,7 @@ function failedBox(what: string, rimgoUrl: string | null): HTMLElement {
     'div',
     { class: 'item-failed' },
     h('span', {}, `This ${what} didn't load from any mirror.`),
-    rimgoUrl ? h('a', { class: 'btn btn-primary btn-lg', href: rimgoUrl, target: '_blank', rel: 'noreferrer' }, openOnLabel(rimgoUrl)) : null,
+    rimgoUrl ? h('a', { class: 'btn', href: rimgoUrl, target: '_blank', rel: 'noreferrer' }, openOnLabel(rimgoUrl)) : null,
   );
 }
 
@@ -210,6 +213,18 @@ function renderAlbum(route: ViewerRoute, album: Album, instance: string, images:
   document.title = `${album.title || fallbackTitle} · ImgurPass`;
 
   lbItems = [];
+  // Shown only once something has actually failed to load.
+  const notice = h(
+    'section',
+    { class: 'notice', 'aria-label': 'If an item will not load', hidden: '' },
+    h('h2', {}, "If an item won't load"),
+    h('p', {}, 'ImgurPass already tried the other working mirrors. You can open the album on rimgo yourself, or try again later.'),
+    rimgoUrl ? h('div', { class: 'actions' }, h('a', { class: 'btn', href: rimgoUrl, target: '_blank', rel: 'noreferrer' }, openOnLabel(rimgoUrl))) : null,
+  );
+  const failed = (node: Element, what: string) => {
+    node.replaceWith(failedBox(what, rimgoUrl));
+    notice.hidden = false;
+  };
   const items = album.media.map((m, index) => {
     const label = m.title || `${m.kind === 'video' ? 'Video' : 'Image'} ${index + 1} of ${album.media.length}`;
     let mediaNode: HTMLElement;
@@ -217,7 +232,7 @@ function renderAlbum(route: ViewerRoute, album: Album, instance: string, images:
       const video = h('video', { controls: '', loop: '', playsinline: '', preload: 'metadata', 'aria-label': label });
       mediaNode = video;
       lbItems.push({ media: m, el: video });
-      loadWithFallback(video, videoSources(m.id, videos), 'video', () => video.replaceWith(failedBox('video', rimgoUrl)));
+      loadWithFallback(video, videoSources(m.id, videos), 'video', () => failed(video, 'video'));
     } else {
       const img = h('img', { alt: label, loading: index < 3 ? 'eager' : 'lazy', decoding: 'async' });
       const button = h('button', { type: 'button', class: 'item-media', 'aria-label': `Open ${label} full screen` }, img);
@@ -225,7 +240,7 @@ function renderAlbum(route: ViewerRoute, album: Album, instance: string, images:
       lbItems.push({ media: m, el: img });
       button.addEventListener('click', () => showLightbox(lbIndexHere));
       mediaNode = button;
-      loadWithFallback(img, imageSources(m, images), 'image', () => button.replaceWith(failedBox('image', rimgoUrl)));
+      loadWithFallback(img, imageSources(m, images), 'image', () => failed(button, 'image'));
     }
     return h(
       'article',
@@ -240,7 +255,7 @@ function renderAlbum(route: ViewerRoute, album: Album, instance: string, images:
           m.title ? h('h2', { class: 'item-title' }, m.title) : null,
           m.description ? h('p', { class: 'item-desc' }, m.description) : null,
         ),
-        copyButton('Copy direct link', `https://i.imgur.com/${m.id}.${m.kind === 'video' ? 'mp4' : m.ext}`),
+        copyButton('Copy direct link', `https://i.imgur.com/${m.id}.${m.kind === 'video' ? 'mp4' : m.ext}`, 'btn btn-sm'),
       ),
     );
   });
@@ -253,13 +268,7 @@ function renderAlbum(route: ViewerRoute, album: Album, instance: string, images:
       h('p', { class: 'muted' }, `${album.media.length} ${album.media.length === 1 ? 'item' : 'items'} · ${imgurRouteUrl(route).replace('https://', '')}`),
     ),
     ...items,
-    h(
-      'section',
-      { class: 'notice', 'aria-label': 'If an item will not load' },
-      h('h2', {}, "If an item won't load"),
-      h('p', {}, 'ImgurPass already tried the other working mirrors. You can open the album on rimgo yourself, or try again later.'),
-      h('div', { class: 'actions' }, h('a', { class: 'btn btn-primary btn-lg', href: rimgoUrl, target: '_blank', rel: 'noreferrer' }, openOnLabel(rimgoUrl))),
-    ),
+    notice,
   );
 }
 

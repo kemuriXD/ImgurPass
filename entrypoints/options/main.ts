@@ -1,4 +1,6 @@
+import '@fontsource-variable/hanken-grotesk/wght.css';
 import '@/assets/ui.css';
+import './style.css';
 import { browser } from 'wxt/browser';
 import { PLACEHOLDER_SIZE, PROBE_ID, PROBE_SIZE } from '@/lib/detect';
 import { normalizeInstance, rimgoMediaUrl } from '@/lib/imgur-url';
@@ -7,12 +9,16 @@ import { loadImageSize } from '@/lib/probe';
 import { sitePattern } from '@/lib/sites';
 import { getSettings, type ImageSource, type Settings } from '@/lib/state';
 import { explainReason, formatWhen } from '@/lib/status-text';
-import { $, ask, h, hostLabel, onExternalChange, updateSettings } from '@/lib/ui';
+import { figureWidth, routeFigure, type Route } from '@/lib/route';
+import { $, ask, h, hostLabel, onExternalChange, renderStatus, updateSettings } from '@/lib/ui';
+import type { Tone } from '@/lib/status-text';
 
 const SOURCES: Record<ImageSource, { title: string; desc: string }> = {
   duckduckgo: { title: 'DuckDuckGo image proxy', desc: 'Images only. Fast and full size.' },
   rimgo: { title: 'Public rimgo mirrors', desc: 'Images, videos and albums. Working mirrors in random order.' },
 };
+const SERVER_DESC =
+  'A backup run by the author of ImgurPass, since so many public mirrors fail. It only gets the Imgur addresses you open (and, like any website, your IP address). No accounts.';
 const CUSTOM_HELP = 'Used after the public mirrors. Run your own, or use one you trust.';
 
 let status: StatusReply | null = null;
@@ -49,15 +55,48 @@ function statusTitle(s: StatusReply): string {
   }
 }
 
-function renderStatus(s: StatusReply) {
-  $('status-h').textContent = statusTitle(s);
+function showStatus(s: StatusReply) {
+  const missing = s.missingHosts.length > 0;
   const state = !settings.enabled
     ? 'ImgurPass is off.'
     : s.active
       ? 'Unblocking is on.'
       : 'Unblocking stays off until Imgur gets blocked.';
   const checked = s.detection.checkedAt ? `Checked ${formatWhen(s.detection.checkedAt)}.` : '';
-  $('status-body').textContent = [state, explainReason(s.detection.reason), checked].filter(Boolean).join(' ');
+  const tone: Tone = missing
+    ? 'error'
+    : !settings.enabled
+      ? 'off'
+      : s.active
+        ? 'active'
+        : s.detection.status === 'unblocked'
+          ? 'good'
+          : 'warn';
+  renderStatus(
+    $('status'),
+    { tone, title: statusTitle(s), body: [state, explainReason(s.detection.reason), checked].filter(Boolean).join(' ') },
+    'h2',
+  );
+
+  let route: Route;
+  let summary: string;
+  if (missing) {
+    route = { kind: 'closed' };
+    summary = 'There is no way through: ImgurPass is missing site access it needs.';
+  } else if (!settings.enabled) {
+    route = { kind: 'off', label: 'Switched off' };
+    summary = 'ImgurPass is off. Nothing is changed.';
+  } else if (s.active) {
+    route = { kind: 'detour' };
+    summary = 'Imgur is closed, so images come round through DuckDuckGo, the ImgurPass server or a rimgo mirror.';
+  } else if (s.detection.status === 'unblocked') {
+    route = { kind: 'direct' };
+    summary = 'Images go straight from Imgur to you, with no proxy.';
+  } else {
+    route = { kind: 'unknown', label: s.detection.checkedAt ? "Couldn't tell" : 'Checking…' };
+    summary = 'The check has not decided yet whether Imgur is blocked.';
+  }
+  $('route').replaceChildren(routeFigure(route, { to: 'You', width: figureWidth($('route'), 560) }, summary));
 }
 
 function renderAccess(s: StatusReply) {
@@ -97,8 +136,21 @@ function renderPaused() {
 
 function renderSources(s: StatusReply, focus?: ImageSource) {
   const order: ImageSource[] = settings.imageSource === 'rimgo' ? ['rimgo', 'duckduckgo'] : ['duckduckgo', 'rimgo'];
-  const rows = order.map((source, i) => {
-    const { title, desc } = SOURCES[source];
+  const custom = normalizeInstance(settings.customInstance);
+  const serverOn = settings.useImgurPassServer;
+  // Stops that are switched off or unset stay on the path, unnumbered.
+  let n = 0;
+  const stop = (on: boolean, title: string, desc: string, ...extra: (Node | null)[]) =>
+    h(
+      'li',
+      { class: on ? 'stop' : 'stop stop-off' },
+      h('span', { class: 'stop-n', text: on ? String(++n) : '', 'aria-hidden': 'true' }),
+      h('span', { class: 'row-main' }, h('span', { class: 'row-title', text: title }), h('span', { class: 'row-desc', text: desc })),
+      ...extra,
+    );
+
+  const moveButton = (source: ImageSource, i: number) => {
+    const { title } = SOURCES[source];
     const dir = i === 0 ? 'down' : 'up';
     const move = h('button', { class: 'btn btn-icon', type: 'button', 'aria-label': `Move ${title} ${dir}` });
     move.append(chevron(dir));
@@ -106,35 +158,32 @@ function renderSources(s: StatusReply, focus?: ImageSource) {
       settings = await updateSettings({ imageSource: order[1]! });
       renderSources(s, source);
     });
-    const row = h(
-      'li',
-      { class: 'row' },
-      h('span', { class: 'rank', text: String(i + 1) }),
-      h('span', { class: 'row-main' }, h('span', { class: 'row-title', text: title }), h('span', { class: 'row-desc', text: desc })),
-      move,
-    );
     if (source === focus) queueMicrotask(() => move.focus());
-    return row;
+    return move;
+  };
+
+  const serverSwitch = h('input', { id: 'server', class: 'switch', type: 'checkbox', 'aria-label': 'Use the ImgurPass server' });
+  serverSwitch.checked = serverOn;
+  serverSwitch.addEventListener('change', async () => {
+    settings = await updateSettings({ useImgurPassServer: serverSwitch.checked });
+    await render();
+    $('server').focus();
   });
-  const custom = normalizeInstance(settings.customInstance);
-  rows.push(
-    h(
-      'li',
-      { class: 'row' },
-      h('span', { class: 'rank', text: '3' }),
-      h(
-        'span',
-        { class: 'row-main' },
-        h('span', { class: 'row-title', text: 'Your own mirror' }),
-        h('span', { class: 'row-desc', text: custom ?? 'Not set' }),
-      ),
-    ),
-  );
+
+  const rows: HTMLElement[] = [];
+  order.forEach((source, i) => {
+    if (source === 'rimgo') {
+      // The ImgurPass server is tried just before the public mirrors.
+      rows.push(stop(serverOn, 'ImgurPass server', SERVER_DESC, serverSwitch));
+    }
+    rows.push(stop(true, SOURCES[source].title, SOURCES[source].desc, moveButton(source, i)));
+  });
+  rows.push(stop(!!custom, 'Your own mirror', custom ?? 'Not set'));
   $('sources').replaceChildren(...rows);
 
   const updated = s.listUpdatedAt ? `list updated ${formatWhen(s.listUpdatedAt).replace(/ at .*/, '')}` : 'built-in list';
-  const server = s.serverOk === null ? '' : `ImgurPass server ${s.serverOk ? 'working' : 'not answering'} · `;
-  $('mirror-count').textContent = `${server}${s.healthyInstances} of ${s.knownInstances} rimgo mirrors working · ${updated}`;
+  const server = s.serverOk === null ? '' : `ImgurPass server ${s.serverOk ? 'working' : 'not answering'}, `;
+  $('mirror-count').textContent = `Right now: ${server}${s.healthyInstances} of ${s.knownInstances} rimgo mirrors working, ${updated}.`;
 }
 
 async function render() {
@@ -142,12 +191,11 @@ async function render() {
   checkbox('enabled').checked = settings.enabled;
   checkbox('always').checked = settings.alwaysProxy;
   checkbox('nodata').checked = settings.onlyNoDataInstances;
-  checkbox('server').checked = settings.useImgurPassServer;
   // Don't overwrite what someone is typing.
   if (document.activeElement !== $('custom')) $<HTMLInputElement>('custom').value = settings.customInstance;
   renderPaused();
   if (!status) return;
-  renderStatus(status);
+  showStatus(status);
   renderAccess(status);
   renderSources(status);
 }
@@ -204,7 +252,6 @@ async function init() {
   toggle('enabled', 'enabled');
   toggle('always', 'alwaysProxy');
   toggle('nodata', 'onlyNoDataInstances');
-  toggle('server', 'useImgurPassServer');
 
   // permissions.request has to run straight from the click for the prompt to show.
   checkbox('everywhere').addEventListener('change', (e) => {

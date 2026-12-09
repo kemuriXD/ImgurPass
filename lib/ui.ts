@@ -26,41 +26,35 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ICON_PATHS: Record<Tone, string[]> = {
-  active: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M8 12.5l2.5 2.5L16 9.5'],
-  good: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 7v5l3 2'],
-  warn: ['M12 3l10 18H2z', 'M12 10v5M12 18v.5'],
-  error: ['M12 3l10 18H2z', 'M12 10v5M12 18v.5'],
-  off: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M8 12h8'],
+
+// Map marks for each status: a waypoint for working, a closed bar for errors.
+const MARKS: Record<Tone, [string, Record<string, string>][]> = {
+  active: [['circle', { cx: '8', cy: '8', r: '5', fill: '#fff', stroke: 'currentColor', 'stroke-width': '3' }]],
+  good: [['circle', { cx: '8', cy: '8', r: '6.5', fill: 'currentColor' }]],
+  warn: [['path', { d: 'M8 1.5l7 12.5H1z', fill: 'currentColor' }], ['path', { d: 'M8 6.5v3.5', stroke: '#fff', 'stroke-width': '1.8', 'stroke-linecap': 'round' }]],
+  error: [['circle', { cx: '8', cy: '8', r: '7', fill: 'currentColor' }], ['path', { d: 'M4.5 8h7', stroke: '#fff', 'stroke-width': '2.4', 'stroke-linecap': 'round' }]],
+  off: [['circle', { cx: '8', cy: '8', r: '5.5', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-dasharray': '2 2.3' }]],
 };
 
-/** A 20px stroke icon for a status tone, in the current text colour. */
-export function toneIcon(tone: Tone): SVGSVGElement {
+/** A 16px map mark for a status tone, in the current text colour. */
+export function toneMark(tone: Tone): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('width', '20');
-  svg.setAttribute('height', '20');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', 'callout-icon');
-  for (const d of ICON_PATHS[tone]) {
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', d);
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', 'currentColor');
-    path.setAttribute('stroke-width', '2');
-    path.setAttribute('stroke-linecap', 'round');
-    path.setAttribute('stroke-linejoin', 'round');
-    svg.append(path);
+  for (const [k, v] of Object.entries({ width: '16', height: '16', viewBox: '0 0 16 16', 'aria-hidden': 'true', class: 'status-mark' }))
+    svg.setAttribute(k, v);
+  for (const [tag, attrs] of MARKS[tone]) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    svg.append(node);
   }
   return svg;
 }
 
-/** Fill a .callout element with an icon, a title and a body. */
-export function renderCallout(container: HTMLElement, { tone, title, body }: StatusText) {
+/** Fill a .status element with a mark, a title and a body. */
+export function renderStatus(container: HTMLElement, { tone, title, body }: StatusText, headingLevel: 'h1' | 'h2' | 'div' = 'div') {
   container.dataset.tone = tone;
   container.replaceChildren(
-    toneIcon(tone),
-    h('div', { class: 'callout-text' }, h('div', { class: 'callout-title', text: title }), body && h('div', { class: 'callout-body', text: body })),
+    toneMark(tone),
+    h('div', { class: 'status-text' }, h(headingLevel, { class: 'status-title', text: title }), body && h('p', { class: 'status-body', text: body })),
   );
 }
 

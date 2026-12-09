@@ -7,102 +7,97 @@
     <title>ImgurPass settings</title>
   </head>
   <body>
-    <main class="page">
-      <header class="page-head">
-        <img class="logo" src="/logo.svg" width="44" height="44" alt="" />
-        <div class="page-title">
-          <h1>ImgurPass settings</h1>
-          <div class="small muted">Unofficial. Not affiliated with Imgur.</div>
-        </div>
-      </header>
+    <header class="band page-band">
+      <img class="logo" src="/logo.svg" width="32" height="32" alt="" />
+      <span class="band-name">ImgurPass</span>
+      <span class="band-tag">Unofficial. Not affiliated with Imgur.</span>
+    </header>
 
-      <section class="card status-card" aria-labelledby="status-h">
-        <div class="status-text">
-          <h2 id="status-h" class="status-title"></h2>
-          <p id="status-body" class="muted"></p>
+    <main class="page">
+      <h1 class="page-title">Settings</h1>
+
+      <section class="section now" aria-label="Status">
+        <div class="now-head">
+          <div id="status" class="status" role="status"></div>
+          <button id="recheck" class="btn" type="button">Check again</button>
         </div>
-        <button id="recheck" class="btn" type="button">Check again</button>
+        <div id="route" class="route-panel now-route"></div>
       </section>
 
-      <section class="card" aria-labelledby="access-h">
-        <h2 id="access-h" class="card-title">Site access</h2>
-        <div id="access-warning" class="callout alert" data-tone="error" role="alert" hidden>
-          <div class="callout-text">
-            <div class="callout-title">ImgurPass can't reach Imgur or the proxies</div>
-            <div id="access-body" class="callout-body"></div>
+      <section class="section" aria-labelledby="access-h">
+        <h2 id="access-h" class="section-title">Site access</h2>
+        <div id="access-warning" class="alert" role="alert" hidden>
+          <div class="alert-text">
+            <div class="alert-title">ImgurPass can't reach Imgur or the proxies</div>
+            <div id="access-body" class="alert-body"></div>
           </div>
           <button id="allow-required" class="btn btn-danger" type="button">Allow these sites</button>
         </div>
-        <div class="setting">
-          <label class="setting-text" for="everywhere">
-            <span class="setting-title">Fix embeds everywhere</span>
-            <span class="setting-desc">
-              Unblock Imgur images on every site, like forums and blogs. Your browser warns that this reads data on all
-              sites; ImgurPass only looks for Imgur images. Off means only direct i.imgur.com links are fixed, plus any
-              sites you allow below.
-            </span>
-          </label>
-          <input id="everywhere" class="switch" type="checkbox" />
-        </div>
+        <ul class="rows">
+          <li class="setting row">
+            <label class="setting-text" for="everywhere">
+              <span class="setting-title">Fix embeds everywhere</span>
+              <span class="setting-desc">
+                Unblock Imgur images on every site, like forums and blogs. Your browser warns that this reads data on all
+                sites; ImgurPass only looks for Imgur images. Off means only direct i.imgur.com links are fixed, plus any
+                sites you allow one at a time.
+              </span>
+            </label>
+            <input id="everywhere" class="switch" type="checkbox" />
+          </li>
+        </ul>
         <div id="single-sites" class="group" hidden>
-          <div class="setting-title">Allowed one at a time</div>
-          <ul id="single-list" class="row-list"></ul>
+          <h3 class="group-title">Allowed one at a time</h3>
+          <ul id="single-list" class="rows"></ul>
         </div>
       </section>
 
-      <section class="card" aria-labelledby="unblock-h">
-        <h2 id="unblock-h" class="card-title">Unblocking</h2>
-        <div class="setting">
-          <label class="setting-text" for="enabled">
-            <span class="setting-title">ImgurPass on</span>
-            <span class="setting-desc">Turn off to stop everything without uninstalling.</span>
-          </label>
-          <input id="enabled" class="switch" type="checkbox" />
-        </div>
-        <div class="setting">
-          <label class="setting-text" for="always">
-            <span class="setting-title">Always proxy</span>
-            <span class="setting-desc">
-              Load Imgur through the proxy even when no block is detected. Useful if a network blocks Imgur in a way
-              the check misses.
-            </span>
-          </label>
-          <input id="always" class="switch" type="checkbox" />
-        </div>
+      <section class="section" aria-labelledby="unblock-h">
+        <h2 id="unblock-h" class="section-title">Unblocking</h2>
+        <ul class="rows">
+          <li class="setting row">
+            <label class="setting-text" for="enabled">
+              <span class="setting-title">ImgurPass on</span>
+              <span class="setting-desc">Turn off to stop everything without uninstalling.</span>
+            </label>
+            <input id="enabled" class="switch" type="checkbox" />
+          </li>
+          <li class="setting row">
+            <label class="setting-text" for="always">
+              <span class="setting-title">Always proxy</span>
+              <span class="setting-desc">
+                Load Imgur through a proxy even when no block is detected. Useful if a network blocks Imgur in a way the
+                check misses.
+              </span>
+            </label>
+            <input id="always" class="switch" type="checkbox" />
+          </li>
+        </ul>
         <div class="group">
-          <div class="setting-title">Paused on these sites</div>
-          <ul id="paused-list" class="row-list"></ul>
+          <h3 class="group-title">Paused on these sites</h3>
+          <ul id="paused-list" class="rows"></ul>
           <p id="paused-empty" class="small muted">None. Pause a site from the toolbar button.</p>
         </div>
       </section>
 
-      <section class="card" aria-labelledby="mirrors-h">
-        <div class="card-head">
-          <h2 id="mirrors-h" class="card-title">Where images come from</h2>
-          <span id="mirror-count" class="small muted"></span>
-        </div>
-        <ol id="sources" class="row-list"></ol>
-        <div class="setting">
-          <label class="setting-text" for="server">
-            <span class="setting-title">Use the ImgurPass server</span>
-            <span class="setting-desc">
-              A backup run by the author of ImgurPass, tried before the public rimgo mirrors since so many of them fail.
-              It only gets the Imgur addresses you open (and, like any website, your IP address). No accounts.
-            </span>
-          </label>
-          <input id="server" class="switch" type="checkbox" />
-        </div>
-        <div class="setting">
-          <label class="setting-text" for="nodata">
-            <span class="setting-title">Only mirrors that don't collect data</span>
-            <span class="setting-desc">
-              Skip mirrors whose operators say they keep logs. Fewer mirrors, so more images may fail.
-            </span>
-          </label>
-          <input id="nodata" class="switch" type="checkbox" />
-        </div>
+      <section class="section" aria-labelledby="mirrors-h">
+        <h2 id="mirrors-h" class="section-title">Where images come from</h2>
+        <p class="section-lead">
+          When Imgur is blocked, each image is tried at these stops in order until one serves it.
+          <span id="mirror-count"></span>
+        </p>
+        <ol id="sources" class="stops"></ol>
+        <ul class="rows">
+          <li class="setting row">
+            <label class="setting-text" for="nodata">
+              <span class="setting-title">Only mirrors that don't collect data</span>
+              <span class="setting-desc">Skip mirrors whose operators say they keep logs. Fewer mirrors, so more images may fail.</span>
+            </label>
+            <input id="nodata" class="switch" type="checkbox" />
+          </li>
+        </ul>
         <div class="group">
-          <label for="custom" class="setting-title">Your own rimgo mirror</label>
+          <label for="custom" class="group-title">Your own rimgo mirror</label>
           <div class="field-row">
             <input
               id="custom"
@@ -114,18 +109,18 @@
             />
             <button id="test" class="btn" type="button">Test</button>
           </div>
-          <div id="custom-help" class="small muted" aria-live="polite">
+          <p id="custom-help" class="small muted" aria-live="polite">
             Used after the public mirrors. Run your own, or use one you trust.
-          </div>
+          </p>
         </div>
       </section>
 
-      <section class="card privacy" aria-labelledby="privacy-h">
-        <h2 id="privacy-h" class="card-title">Privacy</h2>
+      <section class="section" aria-labelledby="privacy-h">
+        <h2 id="privacy-h" class="section-title">Privacy</h2>
         <p class="muted">
           No analytics and no accounts. While unblocking is on, the address of each Imgur image you view goes to
-          DuckDuckGo, the ImgurPass server or a rimgo mirror, which fetches it for you. Nothing else leaves your browser. Once a day ImgurPass
-          downloads the public mirror list from rimgo.codeberg.page.
+          DuckDuckGo, the ImgurPass server or a rimgo mirror, which fetches it for you. Nothing else leaves your browser.
+          Once a day ImgurPass downloads the public mirror list from rimgo.codeberg.page.
         </p>
       </section>
 

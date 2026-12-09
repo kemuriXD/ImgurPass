@@ -6,53 +6,56 @@
     <title>Welcome to ImgurPass</title>
   </head>
   <body>
+    <header class="band page-band">
+      <img class="logo" src="/logo.svg" width="32" height="32" alt="" />
+      <span class="band-name">ImgurPass</span>
+      <span class="band-tag">Unofficial. Not affiliated with Imgur.</span>
+    </header>
+
     <main class="page welcome">
       <header class="hero">
-        <img class="logo" src="/logo.svg" width="64" height="64" alt="" />
         <h1>ImgurPass is installed</h1>
         <p class="lead">
-          It checks whether Imgur is blocked for you. If it is, Imgur images load through a proxy. If it isn't,
-          ImgurPass stays idle and sends nothing anywhere. Unofficial, not affiliated with Imgur.
+          It checks whether Imgur is blocked for you. If it is, Imgur images come round the block through a proxy. If it
+          isn't, ImgurPass stays idle and sends nothing anywhere.
         </p>
       </header>
 
-      <div id="access-warning" class="callout alert" data-tone="error" role="alert" hidden>
-        <div class="callout-text">
-          <div class="callout-title">ImgurPass can't reach Imgur or the proxies yet</div>
-          <div class="callout-body">
+      <div id="access-warning" class="alert" role="alert" hidden>
+        <div class="alert-text">
+          <div class="alert-title">ImgurPass can't reach Imgur or the proxies yet</div>
+          <div class="alert-body">
             Your browser hasn't given ImgurPass access to the few sites it needs to check for a block and load images.
           </div>
         </div>
         <button id="allow-required" class="btn btn-danger" type="button">Allow these sites</button>
       </div>
 
-      <section class="card" aria-labelledby="flow-h">
-        <h2 id="flow-h" class="card-title">What leaves your browser</h2>
-        <ol class="flow">
-          <li class="flow-step">
-            <div class="flow-title">Your browser</div>
-            <div class="small muted">Sees an Imgur image address on a page</div>
-          </li>
-          <li class="flow-step flow-proxy">
-            <div class="flow-title">DuckDuckGo, the ImgurPass server or a rimgo mirror</div>
-            <div class="small">Receives only that image address</div>
-          </li>
-          <li class="flow-step">
-            <div class="flow-title">Imgur</div>
-            <div class="small muted">Sends the image to the proxy, which passes it back to you</div>
-          </li>
-        </ol>
+      <section id="first-check" class="check" aria-live="polite">
+        <div id="check-status" class="status"></div>
+        <button id="open-settings" class="link-btn" type="button">Open settings</button>
+      </section>
+
+      <section class="section" aria-labelledby="flow-h">
+        <h2 id="flow-h" class="section-title">What leaves your browser</h2>
+        <figure class="flow">
+          <div id="flow-route" class="route-panel flow-route"></div>
+          <figcaption class="small muted">
+            While Imgur is blocked, each image is fetched at one of these stops. The stop receives only that image's
+            address.
+          </figcaption>
+        </figure>
         <div class="lists">
-          <div class="group">
+          <div class="list">
             <h3 class="list-title">Sent, only while Imgur is blocked</h3>
-            <ul class="muted">
+            <ul>
               <li>The address of each Imgur image, video or album you open</li>
               <li>Your IP address, as with any website the proxy serves</li>
             </ul>
           </div>
-          <div class="group">
+          <div class="list">
             <h3 class="list-title">Never sent</h3>
-            <ul class="muted">
+            <ul>
               <li>The pages you visit or anything on them</li>
               <li>Analytics, crash reports or an account: there are none</li>
             </ul>
@@ -60,13 +63,13 @@
         </div>
         <p class="small muted">
           DuckDuckGo and each rimgo mirror have their own privacy policies. The ImgurPass server is a backup run by the
-          author of ImgurPass. In Settings you can turn it off, or limit ImgurPass to mirrors that say they don't
-          collect data.
+          author of ImgurPass. In Settings you can turn it off, or limit ImgurPass to mirrors that say they don't collect
+          data.
         </p>
       </section>
 
-      <section class="card" aria-labelledby="choice-h">
-        <h2 id="choice-h" class="card-title">Fix Imgur images on other sites too?</h2>
+      <section class="section" aria-labelledby="choice-h">
+        <h2 id="choice-h" class="section-title">Fix Imgur images on other sites too?</h2>
         <p class="muted">
           Forums, blogs and chat apps embed Imgur images. To fix those, your browser needs to let ImgurPass act on every
           site. It will warn that ImgurPass can "read and change your data on all websites". ImgurPass only looks for
@@ -78,11 +81,6 @@
         </div>
         <p id="choice-result" class="choice-result" role="status" tabindex="-1" hidden></p>
         <p class="small muted">You can change this later in Settings or from the toolbar button.</p>
-      </section>
-
-      <section id="first-check" class="callout check" aria-live="polite">
-        <div id="check-callout" class="check-text"></div>
-        <button id="open-settings" class="link-btn" type="button">Open settings</button>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>
